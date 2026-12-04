@@ -14,26 +14,20 @@ module apb_gpio #(
     output wire [7:0]       gpio_out
 );
     reg [DW-1:0] gpio_reg;
-    reg [DW-1:0] prdata_reg;
     reg           pready_reg;
 
-    assign prdata  = prdata_reg;
+    assign prdata  = gpio_reg;
     assign pready  = pready_reg;
     assign gpio_out = gpio_reg[7:0];
 
     always @(posedge pclk) begin
         if (!presetn) begin
             gpio_reg   <= 0;
-            prdata_reg <= 0;
             pready_reg <= 1;
         end else begin
             pready_reg <= 1;
-            if (psel && penable && pready) begin
-                if (pwrite)
-                    gpio_reg <= pwdata;
-                else
-                    prdata_reg <= gpio_reg;
-            end
+            if (psel && penable && pready && pwrite)
+                gpio_reg <= pwdata;
         end
     end
 endmodule
