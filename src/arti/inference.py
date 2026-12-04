@@ -73,11 +73,23 @@ def infer_protocol(signature: ModuleSignature) -> dict:
                if p.name not in mapped_set and p.name not in interrupt_names]
     memory_ports = [p for p in unknown
                     if any(token in _canonical(p) for token in ("MEM", "MEMORY"))]
+    protocol_mappings = {}
+    for protocol_name, rules_for_name in PROTOCOL_RULES.items():
+        selected = dict(mappings[protocol_name])
+        for signal in (rules_for_name.get("optional", []) +
+                       rules_for_name.get("clock", []) +
+                       rules_for_name.get("reset", [])):
+            selected[signal] = _find_signal(signature.ports, signal)
+        if "ACLK" in selected and "clock" in names:
+            selected["ACLK"] = "clock"
+        protocol_mappings[protocol_name] = {
+            key: value for key, value in selected.items() if value}
     return {
         "protocol": protocol,
         "confidence": round(confidence, 3),
         "candidates": candidates[:3],
-        "port_mapping": {k: v for k, v in mapping.items() if v},
+        "port_mapping": protocol_mappings.get(best["protocol"], {}),
+        "candidate_mappings": protocol_mappings,
         "missing_required": missing,
         "unknown_ports": unknown,
         "memory_ports": memory_ports,

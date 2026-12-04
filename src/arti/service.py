@@ -31,6 +31,9 @@ def generate_from_config(config_file: str | Path, output: str | Path) -> dict[st
     inference = infer_protocol(signature)
     if config.protocol != "auto":
         inference["protocol"] = config.protocol
+        selected = inference.get("candidate_mappings", {}).get(config.protocol)
+        if selected:
+            inference["port_mapping"] = selected
     if not inference["protocol"]:
         raise ValueError("protocol inference is inconclusive; set bridge.protocol explicitly")
 
