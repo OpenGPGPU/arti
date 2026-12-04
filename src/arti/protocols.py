@@ -543,7 +543,10 @@ def render_axi_lite_model(config, signature, mapping, port_by_name, interrupts):
         "    g_rtl->{} = 0;".format(rready),
     ])
 
-    lines = [_preamble(mod, clk, rst, irq_name=interrupts[0]['name'] if interrupts else '', axi_control=mapping)]
+    memory_globals, memory_drive, memory_capture = _memory_bridge_for_axi4(signature)
+    lines = [_preamble(mod, clk, rst, memory_globals, memory_drive,
+                       memory_capture, irq_name=interrupts[0]['name'] if interrupts else '',
+                       axi_control=mapping)]
     lines.append("")
     lines.append(_init_func(mod, clk, rst, idle_body))
     lines.append("")
