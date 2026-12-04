@@ -755,6 +755,9 @@ mkdir -p "$GEN_DIR"
 # comma-separated YAML list through ARTI_RTL_SOURCE_LIST to include all module
 # dependencies in the embedded Verilator build.
 ARTI_RTL_SOURCE_LIST="${ARTI_RTL_SOURCE_LIST:-$ARTI_RTL_SOURCE}"
+if [ -n "${INTEGRATION_CONFIG:-}" ]; then
+    cp "$INTEGRATION_CONFIG" "$GEN_DIR/config.yaml"
+else
 cat > "$GEN_DIR/config.yaml" << YAMLEOF
 project:
   name: arti_embedded
@@ -785,6 +788,7 @@ display:
   format_register: ${ARTI_DISPLAY_FORMAT_REG:-}
   refresh_hz: ${ARTI_DISPLAY_REFRESH_HZ:-60}
 YAMLEOF
+fi
 
 CONFIG_STAMP="$GEN_DIR/generated/.config.stamp"
 CONFIG_SIGNATURE="$($ARTI_PYTHON - "$GEN_DIR/config.yaml" "$ARTI_RTL_SOURCE_LIST" <<'PY'
